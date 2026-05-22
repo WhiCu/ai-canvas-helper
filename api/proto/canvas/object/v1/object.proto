@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package domain.shape.v1;
+
+import "buf/validate/validate.proto";
+import "canvas/meta/v1/meta.proto";
+
+
+message Object {
+    meta.v1.Meta meta = 1 [(buf.validate.field).required = true];
+}

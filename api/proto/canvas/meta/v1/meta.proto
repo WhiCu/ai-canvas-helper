@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package domain.meta.v1;
+
+import "buf/validate/validate.proto";
+
+message Meta {
+    string id = 1 [(buf.validate.field).string.uuid = true];
+    string board_id = 2 [(buf.validate.field).string.uuid = true];
+
+    int64 created_at = 3 [(buf.validate.field).int64.gt = 0];
+    int64 updated_at = 4 [(buf.validate.field).int64.gt = 0];
+
+    string created_by = 5 [(buf.validate.field).string.uuid = true];
+    string updated_by = 6 [(buf.validate.field).string.uuid = true];
+}

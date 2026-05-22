@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package domain.user.role.v1;
+
+import "buf/validate/validate.proto";
+
+enum Role {
+    ROLE_GUEST = 0;
+    ROLE_USER = 1;
+    ROLE_ADMIN = 2;
+}

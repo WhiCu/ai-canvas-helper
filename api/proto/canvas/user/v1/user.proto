@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package domain.user.v1;
+
+import "buf/validate/validate.proto";
+import "canvas/user/role/v1/role.proto";
+
+message User {
+    string id = 1 [(buf.validate.field).string.uuid = true];
+    role.v1.Role role = 2 [(buf.validate.field).enum.defined_only = true];
+}

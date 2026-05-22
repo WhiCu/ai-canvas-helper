@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package domain.shape.v1;
+
+import "buf/validate/validate.proto";
+
+message Point {
+    int64 x = 1;
+    int64 y = 2;
+}
+
+message Figure {
+    repeated Point points = 1 [(buf.validate.field).repeated = {
+        min_items: 1,
+        items: {
+            required: true
+        }
+    }];
+}
