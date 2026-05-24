@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/whicu/ai-canvas-helper/internal/config"
+	"github.com/whicu/ai-canvas-helper/internal/infra/broker"
 	"github.com/whicu/ai-canvas-helper/pkg/logger"
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
@@ -15,6 +16,7 @@ import (
 const (
 	defaultStartTimeout = 20 * time.Second
 	defaultStopTimeout  = 10 * time.Second
+	defaultConfigPath   = "./config/config.yaml"
 )
 
 func globalContext(lc fx.Lifecycle) context.Context {
@@ -28,37 +30,36 @@ func globalContext(lc fx.Lifecycle) context.Context {
 	return ctx
 }
 
-func buildApp[cfg any](module fx.Option) fx.Option {
+func buildApp(module fx.Option) fx.Option {
 	return fx.Options(
 		fx.StartTimeout(defaultStartTimeout),
 		fx.StopTimeout(defaultStopTimeout),
 
-		config.NewConfigModule[cfg]("config"),
-
 		fx.Module("context", fx.Provide(globalContext)),
 
-		config.NewSubConfig[cfg, logger.Config](),
-		fx.Invoke(func(cfg logger.Config, log *slog.Logger) {
-			log.Info("", slog.Any("value", cfg))
-			log.Info("logger.Config")
-		}),
+		config.Module(defaultConfigPath),
+
 		logger.NewLoggerModule("logger"),
+
 		fx.WithLogger(func(logger *slog.Logger) fxevent.Logger {
 			log := &fxevent.ConsoleLogger{W: os.Stdout}
 			return log
 		}),
+
+		broker.NewConfig(),
 
 		module,
 	)
 }
 
 func App() fx.Option {
-	return buildApp[config.Config](
+	return buildApp(
 		fx.Invoke(
-			func(ctx context.Context, log *slog.Logger) {
+			func(ctx context.Context, log *slog.Logger, bcfg broker.Config, lcfg logger.Config) {
 				log.Log(ctx, 1, "Test", slog.Int("v", 42))
 				log.Info("Hello Project!", slog.Bool("b", true))
-
+				log.Info("Broker Config", slog.Any("cfg", bcfg))
+				log.Info("Logger Config", slog.Any("cfg", lcfg))
 			},
 		),
 	)

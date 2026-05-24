@@ -5,5 +5,15 @@ logger:
   caller: 0
 
   # File output
-  name: "logs/app.log"
-  backups: 7
+  file:
+    name: "logs/app.log"
+    backups: 7
+
+broker:
+  micro:
+    name: "ai-canvas-helper-prod"
+    version: "1.0.0"
+    queue_group: "ai-canvas-helper-group"
+    description: "AI Canvas Helper Microservice"
+  conn:
+    url: "nats://nats-cluster:4222"

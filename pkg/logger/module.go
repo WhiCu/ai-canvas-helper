@@ -4,8 +4,16 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/knadh/koanf/v2"
+	"github.com/whicu/ai-canvas-helper/internal/config"
 	"go.uber.org/fx"
 )
+
+func NewConfig() fx.Option {
+	return fx.Provide(func(k *koanf.Koanf) (Config, error) {
+		return config.GetConfig[Config](k, "logger", &DefaultLogConfig)
+	})
+}
 
 func GetLogger(cfg Config, lc fx.Lifecycle) (*slog.Logger, error) {
 	log, closer, err := Logger(cfg)
@@ -20,15 +28,16 @@ func GetLogger(cfg Config, lc fx.Lifecycle) (*slog.Logger, error) {
 	return log, nil
 }
 
+func NewLogger() fx.Option {
+	return fx.Provide(GetLogger)
+}
+
 func NewLoggerModule(moduleName string) fx.Option {
 	return fx.Module(
 		moduleName,
+		NewConfig(),
 		NewLogger(),
 	)
-}
-
-func NewLogger() fx.Option {
-	return fx.Provide(GetLogger)
 }
 
 func NewSubLoggerModule(moduleName, group string) fx.Option {

@@ -7,6 +7,7 @@ env:
   PATH_MAIN: ./cmd
   DIR_CONFIG: ./config
   PATH_CONFIG: "{{.DIR_CONFIG}}/config.yaml"
+  APP_LOGGER_LEVEL: "debug"
 
 dotenv:
   - .env

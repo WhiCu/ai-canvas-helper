@@ -19,7 +19,7 @@ func Logger(cfg Config) (*slog.Logger, io.Closer, error) {
 	log := log.Logger{
 		Level:  level,
 		Caller: cfg.Caller,
-		Writer: LogWriter(cfg.FileConfig),
+		Writer: LogWriter(cfg.File),
 	}
 	return log.Slog(), log.Writer.(io.Closer), nil
 }
